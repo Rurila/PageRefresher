@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lofter图片检测器 - 功能测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h2 {
+            margin-top: 0;
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .test-section p {
+            color: #555;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background: #6c757d;
+        }
+        
+        button.success {
+            background: #2ea043;
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+        
+        /* 弹窗样式 */
+        #test-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        
+        #test-modal.show {
+            display: flex;
+        }
+        
+        .modal-card {
+            background: #111;
+            color: #fff;
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.4);
+            width: min(320px, 90vw);
+            text-align: center;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+        }
+        
+        .modal-card p {
+            font-size: 13px;
+            opacity: 0.8;
+            margin: 0 0 16px 0;
+        }
+        
+        .modal-card button {
+            background: #2ea043;
+            margin: 0;
+        }
+        
+        /* 页面通知样式 */
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Lofter图片检测器 - 功能测试</h1>
+        <p class="description">使用此页面测试弹窗和声音通知功能是否正常工作</p>
+        
+        <!-- 测试1: 3秒提示音 -->
+        <div class="test-section">
+            <h2>🔊 测试1: 3秒提示音</h2>
+            <p>点击按钮播放3秒双频提示音（800Hz + 1000Hz，循环6次）</p>
+            <button onclick="testSound()">播放提示音</button>
+            <div id="sound-status" class="status"></div>
+        </div>
+        
+        <!-- 测试2: 确认弹窗 -->
+        <div class="test-section">
+            <h2>💬 测试2: 确认弹窗</h2>
+            <p>点击按钮显示需要用户确认的模态弹窗</p>
+            <button onclick="testModal()">显示确认弹窗</button>
+            <div id="modal-status" class="status"></div>
+        </div>
+        
+        <!-- 测试3: 页面通知 -->
+        <div class="test-section">
+            <h2>📢 测试3: 页面通知</h2>
+            <p>点击按钮在右上角显示滑入式通知（3秒后自动消失）</p>
+            <button onclick="testPageNotification()">显示页面通知</button>
+            <div id="notification-status" class="status"></div>
+        </div>
+        
+        <!-- 测试4: 综合测试 -->
+        <div class="test-section">
+            <h2>🎯 测试4: 综合测试</h2>
+            <p>同时触发提示音 + 确认弹窗 + 页面通知（模拟真实检测场景）</p>
+            <button class="success" onclick="testAll()">触发所有功能</button>
+            <div id="all-status" class="status"></div>
+        </div>
+        
+        <!-- 清理 -->
+        <div class="test-section">
+            <h2>🧹 重置状态</h2>
+            <p>清除所有测试状态信息</p>
+            <button class="secondary" onclick="resetStatus()">重置</button>
+        </div>
+    </div>
+    
+    <!-- 测试用弹窗 -->
+    <div id="test-modal">
+        <div class="modal-card">
+            <h3>检测到新图片</h3>
+            <p>请点击已知晓继续监测</p>
+            <button onclick="closeModal()">已知晓</button>
+        </div>
+    </div>
+    
+    <script>
+        let audioContext = null;
+        
+        // 初始化音频上下文
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        // 测试提示音
+        function testSound() {
+            const statusEl = document.getElementById('sound-status');
+            statusEl.className = 'status info';
+            statusEl.textContent = '⏳ 正在播放3秒提示音...';
+            
+            try {
+                initAudio();
+                const startTime = audioContext.currentTime;
+                
+                // 在3秒内，每0.5秒播放一次双频提示音
+                for (let i = 0; i < 6; i++) {
+                    const time = startTime + (i * 0.5);
+                    
+                    // 第一个频率（800Hz）
+                    const osc1 = audioContext.createOscillator();
+                    const gain1 = audioContext.createGain();
+                    osc1.connect(gain1);
+                    gain1.connect(audioContext.destination);
+                    osc1.frequency.value = 800;
+                    osc1.type = 'sine';
+                    gain1.gain.setValueAtTime(0.15, time);
+                    gain1.gain.exponentialRampToValueAtTime(0.01, time + 0.25);
+                    osc1.start(time);
+                    osc1.stop(time + 0.25);
+                    
+                    // 第二个频率（1000Hz）
+                    setTimeout(() => {
+                        if (audioContext.state === 'running') {
+                            const osc2 = audioContext.createOscillator();
+                            const gain2 = audioContext.createGain();
+                            osc2.connect(gain2);
+                            gain2.connect(audioContext.destination);
+                            osc2.frequency.value = 1000;
+                            osc2.type = 'sine';
+                            const adjustedTime = audioContext.currentTime;
+                            gain2.gain.setValueAtTime(0.15, adjustedTime);
+                            gain2.gain.exponentialRampToValueAtTime(0.01, adjustedTime + 0.15);
+                            osc2.start(adjustedTime);
+                            osc2.stop(adjustedTime + 0.15);
+                        }
+                    }, 100 + (i * 500));
+                }
+                
+                setTimeout(() => {
+                    statusEl.className = 'status success';
+                    statusEl.textContent = '✅ 提示音播放完成！如果听到了6次"哔哔"声，说明功能正常。';
+                }, 3500);
+                
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.textContent = '❌ 错误: ' + error.message;
+            }
+        }
+        
+        // 测试弹窗
+        function testModal() {
+            const statusEl = document.getElementById('modal-status');
+            const modal = document.getElementById('test-modal');
+            
+            statusEl.className = 'status info';
+            statusEl.textContent = '⏳ 弹窗已显示，请点击"已知晓"按钮...';
+            
+            modal.classList.add('show');
+        }
+        
+        function closeModal() {
+            const statusEl = document.getElementById('modal-status');
+            const modal = document.getElementById('test-modal');
+            
+            modal.classList.remove('show');
+            
+            statusEl.className = 'status success';
+            statusEl.textContent = '✅ 弹窗功能正常！已成功显示并关闭。';
+        }
+        
+        // 测试页面通知
+        function testPageNotification() {
+            const statusEl = document.getElementById('notification-status');
+            
+            statusEl.className = 'status info';
+            statusEl.textContent = '⏳ 正在显示页面通知（右上角）...';
+            
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 16px 24px;
+                border-radius: 12px;
+                font-size: 16px;
+                font-weight: bold;
+                z-index: 999999;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+                animation: slideIn 0.3s ease-out;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 24px;">🎨</span>
+                    <div>
+                        <div style="font-size: 16px;">检测到新图片内容！</div>
+                        <div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">页面已有新的图片更新</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后移除通知
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    notification.remove();
+                    statusEl.className = 'status success';
+                    statusEl.textContent = '✅ 页面通知功能正常！已显示并自动消失。';
+                }, 300);
+            }, 3000);
+        }
+        
+        // 综合测试
+        function testAll() {
+            const statusEl = document.getElementById('all-status');
+            
+            statusEl.className = 'status info';
+            statusEl.textContent = '⏳ 正在执行综合测试（声音 + 弹窗 + 通知）...';
+            
+            // 播放声音
+            testSound();
+            
+            // 延迟500ms显示页面通知
+            setTimeout(() => {
+                testPageNotification();
+            }, 500);
+            
+            // 延迟1000ms显示弹窗
+            setTimeout(() => {
+                const modal = document.getElementById('test-modal');
+                modal.classList.add('show');
+                
+                statusEl.className = 'status success';
+                statusEl.textContent = '✅ 综合测试已触发！请检查: 1) 是否听到声音 2) 右上角是否有通知 3) 是否显示弹窗';
+            }, 1000);
+        }
+        
+        // 重置所有状态
+        function resetStatus() {
+            const statuses = document.querySelectorAll('.status');
+            statuses.forEach(el => {
+                el.className = 'status';
+                el.textContent = '';
+            });
+            
+            const modal = document.getElementById('test-modal');
+            modal.classList.remove('show');
+        }
+    </script>
+</body>
+</html>
